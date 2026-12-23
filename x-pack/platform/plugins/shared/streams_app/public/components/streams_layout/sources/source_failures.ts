@@ -23,22 +23,14 @@ export const hasSourceAuthFailures = ({
   authorization,
 }: SourceFailedView): boolean => hasFailures(authentication) || hasFailures(authorization);
 
-const sumOrNull = (a: number | null, b: number | null): number | null =>
-  a === null && b === null ? null : (a ?? 0) + (b ?? 0);
-
-/** Authentication and authorization failures together, as one share of all requests. */
-export const getSourceAuthFailure = ({
-  authentication,
-  authorization,
-}: SourceFailedView): FailureRateView => {
-  const percentage = sumOrNull(authentication.percentage, authorization.percentage);
-  return {
-    rate: sumOrNull(authentication.rate, authorization.rate),
-    unit: authentication.unit,
-    // Shares like 66.66666666666666 and 33.33333333333333 add up to 99.99999999999999, not 100.
-    percentage: percentage === null ? null : Number(percentage.toPrecision(12)),
-  };
-};
+/**
+ * What the figures of a source are a share of. It is not derived from the unit: `{request}` is
+ * `upload attempts` for a destination, and plain `requests` here.
+ */
+export const getSourceFailureBasis = (): string =>
+  i18n.translate('xpack.streams.unitStats.sourceFailures.basis', {
+    defaultMessage: 'requests',
+  });
 
 export const getOtherFailureStatuses = ({
   breakdown,

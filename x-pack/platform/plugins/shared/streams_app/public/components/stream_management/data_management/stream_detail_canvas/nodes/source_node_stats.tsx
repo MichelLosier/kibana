@@ -11,11 +11,12 @@ import { EuiHealth, EuiText, useEuiTheme } from '@elastic/eui';
 import { i18n } from '@kbn/i18n';
 import { formatEventsRate } from '../../../../../services/unit_stats_client/format_stats';
 import { useSourceStats } from '../../../../unit_stats/state_management/use_stats_manager';
+import { getAuthFailureBadgeText } from '../../../../streams_layout/failures/failure_class_text';
 import {
-  getSourceAuthFailure,
+  getSourceFailureBasis,
   hasSourceAuthFailures,
 } from '../../../../streams_layout/sources/source_failures';
-import { AuthFailuresBadge } from './auth_failures_badge';
+import { FailureBadge, sumFailureRates } from './failure_badge';
 import { getStatNumberStyles } from './node_card_styles';
 import { getSourceFlowStatus } from './source_stats_status';
 import { StatsProblemIcon } from './stats_problem_icon';
@@ -79,8 +80,10 @@ export function SourceNodeStats({ sourceId }: SourceNodeStatsProps) {
         </EuiHealth>
       )}
       {hasFailures && (
-        <AuthFailuresBadge
-          failure={getSourceAuthFailure(failed)}
+        <FailureBadge
+          failure={sumFailureRates(failed.authentication, failed.authorization)}
+          {...getAuthFailureBadgeText()}
+          basis={getSourceFailureBasis()}
           dataTestSubj="streamsCanvasSourceFailures"
         />
       )}

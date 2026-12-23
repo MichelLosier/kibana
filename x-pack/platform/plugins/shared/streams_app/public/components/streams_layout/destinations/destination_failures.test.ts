@@ -12,6 +12,7 @@ import type {
   FailureRateView,
 } from '../../../services/unit_stats_client/types';
 import {
+  getFailureBasis,
   getFailureClasses,
   getFailureRangeSubtitle,
   getFailureSubtitle,
@@ -61,6 +62,20 @@ describe('hasDestinationFailures', () => {
 
   it.each(['authentication', 'authorization'] as const)('is true when only %s has them', (key) => {
     expect(hasDestinationFailures(failed({ [key]: failureClass(0.5, 11.9) }))).toBe(true);
+  });
+});
+
+describe('getFailureBasis', () => {
+  it.each<[string, Partial<DestinationFailedView>, string]>([
+    ['events', { authentication: failureClass(0.5, 2) }, 'events'],
+    ['upload attempts', { authentication: failureClass(0.5, 2, '{request}') }, 'upload attempts'],
+    [
+      'the unit of authorization when only it has failures',
+      { authorization: failureClass(0.5, 2, '{request}') },
+      'upload attempts',
+    ],
+  ])('names %s', (_description, overrides, expected) => {
+    expect(getFailureBasis(failed(overrides))).toBe(expected);
   });
 });
 

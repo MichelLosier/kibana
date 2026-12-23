@@ -8,7 +8,7 @@
 import { EMPTY_SOURCE_REQUESTS } from '../../../services/unit_stats_client/map_stats_response';
 import type { FailureRateView, SourceFailedView } from '../../../services/unit_stats_client/types';
 import {
-  getSourceAuthFailure,
+  getSourceFailureBasis,
   getSourceFailureClasses,
   hasSourceAuthFailures,
   hasSourceFailures,
@@ -50,32 +50,9 @@ describe('hasSourceAuthFailures', () => {
   });
 });
 
-describe('getSourceAuthFailure', () => {
-  it('adds authentication and authorization into one share of all requests', () => {
-    const failed = failedWith({
-      authentication: requests(0.5, 2),
-      authorization: requests(0.25, 1),
-      throttled: requests(1, 4),
-    });
-
-    expect(getSourceAuthFailure(failed)).toEqual({ rate: 0.75, unit: '{request}', percentage: 3 });
-  });
-
-  it('reads 100 when the two shares add up to all requests', () => {
-    const failed = failedWith({
-      total: requests(0.39, 100),
-      authentication: requests(0.26, 66.66666666666666),
-      authorization: requests(0.13, 33.33333333333333),
-    });
-
-    expect(getSourceAuthFailure(failed).percentage).toBe(100);
-  });
-
-  it('has no rate and no share when neither class has one', () => {
-    expect(getSourceAuthFailure(EMPTY_SOURCE_REQUESTS.failed)).toMatchObject({
-      rate: null,
-      percentage: null,
-    });
+describe('getSourceFailureBasis', () => {
+  it('names requests, whatever the unit', () => {
+    expect(getSourceFailureBasis()).toBe('requests');
   });
 });
 

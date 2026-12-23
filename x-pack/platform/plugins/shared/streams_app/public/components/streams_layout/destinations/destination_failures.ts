@@ -31,7 +31,7 @@ export const hasDestinationFailures = ({
  * unit, so the first class with failures names it, and a destination with none names the unit of its
  * authentication class.
  */
-const getFailureBasis = (failed: DestinationFailedView): string => {
+export const getFailureBasis = (failed: DestinationFailedView): string => {
   const { unit } =
     hasFailures(failed.authorization) && !hasFailures(failed.authentication)
       ? failed.authorization
